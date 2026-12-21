@@ -1,0 +1,32 @@
+name: Build pg_tune.dylib (iOS arm64)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile pg_tune.dylib for iOS arm64
+        run: |
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          xcrun --sdk iphoneos clang \
+            -arch arm64 \
+            -isysroot "$SDK" \
+            -mios-version-min=16.0 \
+            -dynamiclib \
+            -O2 \
+            -Wall -Wextra \
+            -install_name @executable_path/Frameworks/pg_tune.dylib \
+            -o pg_tune.dylib \
+            pg_tune.c
+          file pg_tune.dylib
+          otool -L pg_tune.dylib
+          ls -lh pg_tune.dylib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pg_tune-dylib
+          path: pg_tune.dylib
